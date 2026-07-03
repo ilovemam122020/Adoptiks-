@@ -1,0 +1,160 @@
+-- Adopt Me Visual Script - Простое меню по ТЗ
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "AdoptMeVisual"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- Главное окно (узкое)
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 380, 0, 320)
+mainFrame.Position = UDim2.new(0.5, -190, 0.5, -160)
+mainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 8)
+corner.Parent = mainFrame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+title.Text = "Adopt Me Visual"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.Parent = mainFrame
+
+-- Кнопка скрытия
+local hideBtn = Instance.new("TextButton")
+hideBtn.Size = UDim2.new(0, 30, 0, 30)
+hideBtn.Position = UDim2.new(1, -35, 0, 5)
+hideBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+hideBtn.Text = "−"
+hideBtn.TextColor3 = Color3.new(1,1,1)
+hideBtn.Font = Enum.Font.GothamBold
+hideBtn.Parent = mainFrame
+
+local minimized = false
+hideBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    mainFrame.Size = minimized and UDim2.new(0, 380, 0, 50) or UDim2.new(0, 380, 0, 320)
+    hideBtn.Text = minimized and "+" or "−"
+end)
+
+-- Вкладки
+local tabButtons = {}
+local pages = {}
+
+local function createTab(name, pos)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.333, 0, 0, 40)
+    btn.Position = UDim2.new(pos, 0, 0, 40)
+    btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    btn.Text = name
+    btn.TextColor3 = Color3.new(1,1,1)
+    btn.Font = Enum.Font.Gotham
+    btn.Parent = mainFrame
+    
+    local page = Instance.new("ScrollingFrame")
+    page.Size = UDim2.new(1, -20, 1, -100)
+    page.Position = UDim2.new(0, 10, 0, 90)
+    page.BackgroundTransparency = 1
+    page.ScrollBarThickness = 6
+    page.Visible = false
+    page.Parent = mainFrame
+    
+    table.insert(tabButtons, btn)
+    table.insert(pages, page)
+    
+    btn.MouseButton1Click:Connect(function()
+        for _, p in ipairs(pages) do p.Visible = false end
+        page.Visible = true
+    end)
+    
+    return page
+end
+
+-- Вкладка 1 - Никнеймы
+local tab1 = createTab("Никнеймы", 0)
+tab1.Visible = true
+
+local playerDropdown = Instance.new("TextButton")
+playerDropdown.Size = UDim2.new(1, 0, 0, 40)
+playerDropdown.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+playerDropdown.Text = "Выбери игрока ▼"
+playerDropdown.TextColor3 = Color3.new(1,1,1)
+playerDropdown.Parent = tab1
+
+local selectedPlayer = nil
+
+playerDropdown.MouseButton1Click:Connect(function()
+    -- Простой список (можно улучшить)
+    print("Список игроков: ")
+    for _, plr in ipairs(game.Players:GetPlayers()) do
+        if plr ~= player then
+            print(plr.Name)
+        end
+    end
+    Rayfield:Notify({Title = "В консоли", Content = "Напиши ник в чат или используй executor для выбора"})
+end)
+
+local nickInput = Instance.new("TextBox")
+nickInput.Size = UDim2.new(1, 0, 0, 40)
+nickInput.Position = UDim2.new(0, 0, 0, 50)
+nickInput.PlaceholderText = "Новый ник..."
+nickInput.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+nickInput.TextColor3 = Color3.new(1,1,1)
+nickInput.Parent = tab1
+
+nickInput.FocusLost:Connect(function()
+    if selectedPlayer then
+        -- Здесь визуальная смена ника
+        print("Ник для " .. selectedPlayer .. " изменён на " .. nickInput.Text)
+    end
+end)
+
+-- Вкладка 2 - Питомцы
+local tab2 = createTab("Питомцы", 0.333)
+
+local addAllBtn = Instance.new("TextButton")
+addAllBtn.Size = UDim2.new(1, 0, 0, 80)
+addAllBtn.Position = UDim2.new(0, 0, 0, 20)
+addAllBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+addAllBtn.Text = "Add All Pets\n(Legendary + Ultra Rare)"
+addAllBtn.TextColor3 = Color3.new(1,1,1)
+addAllBtn.TextSize = 18
+addAllBtn.Font = Enum.Font.GothamBold
+addAllBtn.Parent = tab2
+
+addAllBtn.MouseButton1Click:Connect(function()
+    print("Добавляем всех легендарных и ультра-редких петов...")
+    -- Здесь будет основная логика
+    for i = 1, 15 do
+        local fakePet = Instance.new("Part")
+        fakePet.Name = "FakeLegendaryPet"
+        fakePet.Size = Vector3.new(4,4,4)
+        fakePet.Color = Color3.fromRGB(255, 215, 0)
+        fakePet.Transparency = 0.4
+        fakePet.CanCollide = false
+        fakePet.Parent = workspace
+        fakePet.CFrame = player.Character.HumanoidRootPart.CFrame * CFrame.new(math.random(-15,15), 5, -15)
+    end
+    print("Фейковые петы добавлены (визуально)")
+end)
+
+-- Вкладка 3
+local tab3 = createTab("Дополнительно", 0.666)
+
+local text = Instance.new("TextLabel")
+text.Size = UDim2.new(1,0,1,0)
+text.BackgroundTransparency = 1
+text.Text = "Третья вкладка\n\nНапиши, что сюда добавить"
+text.TextColor3 = Color3.new(1,1,1)
+text.TextSize = 16
+text.Parent = tab3
+
+print("Adopt Me Visual Script загружен. Меню должно быть узким.")
